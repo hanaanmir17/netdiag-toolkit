@@ -280,6 +280,7 @@ class TracerouteResult:
     hops: list = field(default_factory=list)
     raw_output: str = ""
     error: Optional[str] = None
+    warning: Optional[str] = None
 
 
 _HOP_LINE_RE = re.compile(r"^\s*(\d+)\s+(.*)$")
@@ -345,7 +346,21 @@ def run_traceroute(target: str, max_hops: int = 30, timeout: int = 30) -> Tracer
             text=True,
             timeout=timeout,
         )
-    except subprocess.TimeoutExpired:
+    except subprocess.TimeoutExpired as exc:
+        # Keep the hops found so far: a route that ends in silent routers often
+        # hits the limit. The output can be bytes here, even with text=True.
+        partial = exc.stdout or ""
+        if isinstance(partial, bytes):
+            partial = partial.decode(errors="replace")
+        hops = parse_traceroute_output(partial)
+        if hops:
+            return TracerouteResult(
+                target=target,
+                success=True,
+                hops=hops,
+                raw_output=partial.strip(),
+                warning=f"Stopped after {timeout} seconds, so later hops are missing.",
+            )
         return TracerouteResult(
             target=target,
             success=False,

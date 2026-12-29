@@ -238,6 +238,7 @@ document.getElementById('traceroute-btn').addEventListener('click', async () => 
         </tr></thead>
         <tbody>${rows || '<tr><td colspan="4" class="px-3 py-4 text-slate-500">No hops recorded.</td></tr>'}</tbody>
       </table>
+      ${data.warning ? `<p class="text-xs text-slate-500 mt-3">${escapeHtml(data.warning)}</p>` : ''}
     </div>`;
 });
 

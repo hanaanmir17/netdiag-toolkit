@@ -51,6 +51,7 @@ def api_traceroute():
         "target": result.target,
         "success": result.success,
         "error": result.error,
+        "warning": result.warning,
         "raw_output": result.raw_output,
         "hops": [asdict(h) for h in result.hops],
     }
